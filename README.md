@@ -45,7 +45,7 @@ Bu ekranda kopyalanmış metin yerine orijinal PDF'den kesitler gösterilir. İ�
 
 ## Sayısal 44 · Gerçek PDF üzerinde interaktif çözüm
 
-1. [PDF ile çalışma ekranını](dist/pdf-study.html) açıp kullanıcının kendi **2021 ALES/1** PDF dosyasını yükleyin.
+1. [44. soru için doğrudan PDF çalışma ekranını](dist/pdf-study.html?section=sayisal&question=44) açıp kullanıcının kendi **2021 ALES/1** PDF dosyasını yükleyin.
 2. **Sayısal → 44** sorusunu açın, bir şık seçin ve **Cevabımı kontrol et** düğmesine basın.
 3. **✳ PDF şekli üzerinde çözümü göster** düğmesine basın. Dört adımı ileri/geri gezebilir, 1–4 sayılarına dokunarak doğrudan bir adıma atlayabilirsiniz.
 4. Soru görselinin üzerinde ve açıklama panelindeki yakın plan orijinal şeklin üzerinde sırasıyla **42°, 87°, 33°, x = 147°** işaretlemeleri belirir. Her adımın gerekçesi ve formülü ayrı gösterilir. Doğru cevap **C**.
