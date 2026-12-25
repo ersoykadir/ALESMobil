@@ -43,6 +43,18 @@ PDF **GitHub reposuna, Pages sunucusuna veya diğer bir sunucuya yüklenmez**. K
 
 Bu ekranda kopyalanmış metin yerine orijinal PDF'den kesitler gösterilir. İçerik analizi ve konumlandırma otomatik OCR değildir; karmaşık ortak tablolar/pasajlar için kaynak sütun ayrıca gösterilir ve **Tam sayfa** düğmesi bulunur. Gerçek iPhone/Android cihazlarında kontrollerin sınanması gerekir.
 
+## Sayısal 44 · Gerçek PDF üzerinde interaktif çözüm
+
+1. [44. soru için doğrudan PDF çalışma ekranını](dist/pdf-study.html?section=sayisal&question=44) açıp kullanıcının kendi **2021 ALES/1** PDF dosyasını yükleyin.
+2. **Sayısal → 44** sorusunu açın, bir şık seçin ve **Cevabımı kontrol et** düğmesine basın.
+3. **✳ PDF şekli üzerinde çözümü göster** düğmesine basın. Dört adımı ileri/geri gezebilir, 1–4 sayılarına dokunarak doğrudan bir adıma atlayabilirsiniz.
+4. Soru görselinin üzerinde ve açıklama panelindeki yakın plan orijinal şeklin üzerinde sırasıyla **42°, 87°, 33°, x = 147°** işaretlemeleri belirir. Her adımın gerekçesi ve formülü ayrı gösterilir. Doğru cevap **C**.
+5. **Yakınlaştır** veya **Tam sayfa** kontrollerini kullanarak SVG işaretlemelerinin PDF ile birlikte ölçeklendiğini kontrol edin.
+
+PDF görüntüsü **kullanıcının cihazında açtığı dosyadan** üretilir. Repo yalnızca bağımsız açıklama ve anotasyon koordinatlarını içerir; sınav PDF'sini veya çizimini barındırmaz. Koordinatlar bu 36 sayfalık PDF'nin 15. sayfası için ayarlanmıştır. PDF'nin farklı dizilmiş sürümleri desteklenmeyebilir.
+
+İlgili kaynak: `dist/pdf44-overlay.js`, yerleştirme: `dist/pdf-study.js`, doğrulama: `tests/pdf44.test.mjs`.
+
 ## Çalışma akışı
 
 - Sayısal veya Sözel bölümünü seçin, bir şık işaretleyin ve **Cevabı kontrol et** düğmesine dokunun.
