@@ -35,6 +35,14 @@ Branch iş akışı: `feat/*` → `develop` → **GitHub Pages önizlemesi** →
 
 Cevaplar tarayıcıdaki `localStorage` üzerinde saklanmaya devam eder. Soruların herkese açık yayın hakkı kontrol edilmeden resmî sınav içeriğini repoya eklemeyin.
 
+## 2021 ALES/1 · kişisel PDF çalışma modu
+
+[PDF ile çalış](dist/pdf-study.html): 50 Sayısal + 50 Sözel soruyu, kullanıcının **kendi cihazında seçtiği** PDF üzerinden sayfa/sütun odaklı görüntüler. Cevap anahtarı A–E seçeneklerini kontrol eder, yanlışları filtreler, soruları kaydeder, çözüm notlarını saklar. Bazı Sayısal sorular için adım adım hazırlanmış açıklamalar vardır (44. soru dahil); diğer sorularda açıklama bulunmadığı açıkça gösterilir.
+
+PDF **GitHub reposuna, Pages sunucusuna veya diğer bir sunucuya yüklenmez**. Kullanıcı PDF'yi cihazından seçer; tarayıcı IndexedDB'de yerel kopya tutmayı dener. Soruların PDF görüntüsü tarayıcıda [PDF.js](https://mozilla.github.io/pdf.js/) ile oluşturulur. Görüntüleyici kodu pdfjs-dist 4.10.38 sürümünü CDN'den yüklediğinden ilk açılışta internet gerekir. Tarayıcı verilerinin temizlenmesi PDF kopyasını ve ilerlemeyi silebilir. Sınavın resmî metni/görselleri repo dağıtımının parçası değildir.
+
+Bu ekranda kopyalanmış metin yerine orijinal PDF'den kesitler gösterilir. İçerik analizi ve konumlandırma otomatik OCR değildir; karmaşık ortak tablolar/pasajlar için kaynak sütun ayrıca gösterilir ve **Tam sayfa** düğmesi bulunur. Gerçek iPhone/Android cihazlarında kontrollerin sınanması gerekir.
+
 ## Çalışma akışı
 
 - Sayısal veya Sözel bölümünü seçin, bir şık işaretleyin ve **Cevabı kontrol et** düğmesine dokunun.
