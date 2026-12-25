@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f4ef">
+<title>2021 ALES/1 · PDF ile Çalış · ALESMobil</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./pdf-study.css">
+<script type="module" src="./pdf-study.js"></script>
+</head><body>
+<header class="header"><a class="brand" href="./"><span class="brand-icon" aria-hidden="true">a.</span><span>ALES<span class="brand-light">Mobil</span><small>PDF İLE KİŞİSEL ÇALIŞMA</small></span></a><a class="pdf-back" href="./">← Özgün örnekler</a></header>
+<main class="pdf-layout">
+  <section class="pdf-intro">
+    <span class="eyebrow">2021 ALES/1 · 2 MAYIS 2021</span>
+    <h1>100 soru. Kendi hızında.</h1>
+    <p>50 Sayısal + 50 Sözel. Şıkkını seç, cevabını kontrol et, sorular arasında ilerle. PDF dosyası hiçbir sunucuya yüklenmez.</p>
+  </section>
+  <section class="pdf-upload" id="pdf-upload">
+    <div><strong>Önce sınav PDF'ini aç</strong><p>2021 ALES/1 PDF dosyasını cihazından seç. İlk seçimden sonra tarayıcında saklamayı deneyebiliriz.</p></div>
+    <label class="pdf-file-button" for="pdf-file">📄 PDF dosyası seç</label>
+    <input type="file" id="pdf-file" accept=".pdf,application/pdf">
+    <div class="pdf-upload-status" id="pdf-upload-status" role="status">PDF cihazında işlenir, GitHub'a gönderilmez.</div>
+  </section>
+  <section class="pdf-study" id="pdf-study" hidden>
+    <div class="pdf-stat-line"><strong id="pdf-stat-total">0 / 100</strong><span id="pdf-stat-detail"></span><button type="button" id="pdf-replace" class="pdf-minor">PDF değiştir</button></div>
+    <div class="pdf-progress-track"><div id="pdf-progress-fill"></div></div>
+    <div class="pdf-section-switch" role="group" aria-label="Bölüm seçimi">
+      <button type="button" id="pdf-sayisal">∑ Sayısal <span id="pdf-sayisal-progress"></span></button>
+      <button type="button" id="pdf-sozel">Aa Sözel <span id="pdf-sozel-progress"></span></button>
+    </div>
+    <div class="pdf-filters" role="group" aria-label="Soru filtresi">
+      <button type="button" data-pdf-filter="all">Tüm sorular</button>
+      <button type="button" data-pdf-filter="wrong">Yanlışlar</button>
+      <button type="button" data-pdf-filter="saved">Kaydedilenler</button>
+    </div>
+    <details class="pdf-map" id="pdf-map"><summary>Soru haritası · <span id="pdf-map-count">50 soru</span></summary><nav id="pdf-question-map" aria-label="Soru numaraları"></nav></details>
+    <article class="pdf-card" id="pdf-card">
+      <div class="pdf-card-top"><span class="pdf-eyebrow" id="pdf-question-label">SAYISAL · SORU 1</span><button type="button" id="pdf-bookmark" class="pdf-minor">☆ Kaydet</button></div>
+      <div class="pdf-render-controls">
+        <span id="pdf-page-label">PDF'deki soru</span>
+        <label>Yakınlaştır
+          <select id="pdf-zoom"><option value="1">100%</option><option value="1.3">130%</option><option value="1.6">160%</option></select>
+        </label>
+        <button type="button" id="pdf-full-page" class="pdf-minor" aria-pressed="false">Tam sayfa</button>
+      </div>
+      <section class="pdf-source-context" id="pdf-context-block" hidden><h2>Bu soru için ortak bilgiler</h2><div class="pdf-canvas-scroll" id="pdf-context-holder"></div></section>
+      <div class="pdf-canvas-scroll" id="pdf-question-holder" aria-label="PDF sayfasındaki sorunun görüntüsü"></div>
+      <p class="pdf-picture-note">Sorunun metni ve çizimi kendi PDF'inden gösteriliyor. Şıklarını aşağıda işaretle.</p>
+      <fieldset class="pdf-answer-fieldset" id="pdf-answer-options"><legend>Bir seçenek seç</legend><div id="pdf-choice-grid"></div></fieldset>
+      <div id="pdf-answer-action"></div>
+      <section id="pdf-feedback" aria-live="polite" hidden></section>
+      <section id="pdf-solution" hidden></section>
+      <div class="pdf-notes"><label for="pdf-note">Kendi çözüm notun <small>(yalnızca bu cihazda)</small></label><textarea id="pdf-note" rows="3" placeholder="Yöntem, formül veya tekrar bakmak istediğin nokta..."></textarea><span id="pdf-note-status" role="status"></span></div>
+    </article>
+    <div class="pdf-navigation"><button id="pdf-prev" type="button">← Önceki soru</button><span id="pdf-position"></span><button id="pdf-next" type="button">Sonraki soru →</button></div>
+  </section>
+  <p class="pdf-legal">Kişisel PDF görüntüleyici. ÖSYM ile bağlantılı değildir. Sınav PDF'i, soru metinleri ve taramalar bu web sitesinde barındırılmaz. Ayrıntılı çözüm yalnızca hazırlanmış sorularda bulunur; cevabı doğru göstermek ayrıntılı çözüm sunulduğu anlamına gelmez.</p>
+</main>
+</body></html>
