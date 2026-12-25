@@ -1,4 +1,5 @@
 import {EXAM_LABEL, PDF_PAGE_COUNT, PDF_MAX_BYTES, SECTIONS, letters, questions} from './pdf-questions.js';
+import {PDF44_ID, pdf44Steps, makePdf44Overlay} from './pdf44-overlay.js';
 
 const $ = s => document.querySelector(s);
 const STORAGE = 'alesmobil-personal-pdf-progress-v1';
@@ -160,10 +161,20 @@ async function renderCrop(rect,target,generation){
   canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
   canvas.getContext('2d',{alpha:false}).drawImage(full,
     rect.left*scale,rect.top*scale,w*scale,h*scale,0,0,canvas.width,canvas.height);
-  canvas.style.width=(zoom*100)+'%';
+  // Canvas and SVG share a single, zoomable frame and the same PDF-coordinate space.
+  // This is essential: separate CSS scaling causes step annotations to drift.
+  canvas.style.width='100%';
   canvas.setAttribute('role','img');
   canvas.setAttribute('aria-label','Kendi PDF dosyanızın '+pageNumber+'. sayfasından soru görüntüsü');
-  target.replaceChildren(canvas);
+  const frame=make('div','pdf-crop-frame');
+  frame.style.width=(zoom*100)+'%';
+  frame.append(canvas);
+  if(target.id==='pdf-question-holder' && state.section==='sayisal' && state.number===44){
+    frame.pdf44Rect=rect;
+    frame.dataset.pdf44='true';
+  }
+  target.replaceChildren(frame);
+  refreshPdf44Overlay();
 }
 async function renderPDF(q){
   const generation=++renderId;
@@ -209,6 +220,15 @@ function renderMap(){
     nav.append(b);
   }
 }
+function refreshPdf44Overlay(){
+  const frame=$('#pdf-question-holder .pdf-crop-frame[data-pdf44="true"]');
+  if(!frame)return;
+  frame.querySelector('.pdf44-overlay')?.remove();
+  const q=questions.sayisal[43];
+  if(state.section==='sayisal' && state.number===44 && solutionOpen && attempt(q).submitted){
+    frame.append(makePdf44Overlay(frame.pdf44Rect,step));
+  }
+}
 function renderAnswers(q){
   const a=attempt(q);
   $('#pdf-question-label').textContent=SECTIONS[q.section].toUpperCase()+' · SORU '+q.number;
@@ -245,26 +265,54 @@ function renderAnswers(q){
     feedback.replaceChildren(make('strong','',correct?'✓ Doğru!':'Bu sefer olmadı.'));
     feedback.append(make('p','', 'Senin cevabın: '+letters[a.selected]+' · Doğru cevap: '+letters[q.answer]));
     const controls=make('div','pdf-solution-actions');
-    const available=!!explanations[q.id];
-    controls.append(btn(available?'Adım adım çözüm '+(solutionOpen?'gizle':'göster'):'Çözüm henüz eklenmedi',
-      'pdf-solution-button',()=>{if(!available)return;solutionOpen=!solutionOpen;renderAnswers(q);}));
+    const isPdf44=q.id===PDF44_ID;
+    const steps=isPdf44?pdf44Steps:explanations[q.id];
+    const available=Array.isArray(steps)&&steps.length>0;
+    const label=available
+      ? (isPdf44?'✳ PDF şekli üzerinde çözümü '+(solutionOpen?'gizle':'göster'):'Adım adım çözüm '+(solutionOpen?'gizle':'göster'))
+      :'Çözüm henüz eklenmedi';
+    controls.append(btn(label,'pdf-solution-button',()=>{
+      if(!available)return;
+      solutionOpen=!solutionOpen;step=0;renderAnswers(q);
+    }));
     controls.lastChild.disabled=!available;
     controls.append(btn('Yeniden dene','pdf-retry',()=>{
       updateAttempt(q,{selected:null,submitted:false});solutionOpen=false;step=0;render();}));
     feedback.append(controls);
     if(available && solutionOpen){
       solution.hidden=false;
-      solution.replaceChildren(make('h3','',q.id==='sayisal-44'?'Şekli izleyerek çöz':'Adım adım çözüm'));
-      solution.append(make('p','',explanations[q.id][step]));
+      solution.replaceChildren(make('h3','',isPdf44?'Şekil üzerinde birlikte çözelim':'Adım adım çözüm'));
+      if(isPdf44){
+        solution.classList.add('pdf44-interactive-solution');
+        solution.append(make('p','pdf44-instruction','Renkli açıları, yukarıdaki orijinal PDF şeklinin üzerinde izle. Adımları ileri/geri alabilir veya doğrudan seçebilirsin.'));
+        const tabs=make('div','pdf44-step-tabs');
+        pdf44Steps.forEach((data,i)=>{
+          const b=btn(String(i+1),'pdf44-step-tab',()=>{step=i;renderAnswers(q);});
+          b.setAttribute('aria-label',(i+1)+'. adım: '+data.title);
+          b.setAttribute('aria-current',i===step?'step':'false');
+          tabs.append(b);
+        });
+        solution.append(tabs);
+        const data=pdf44Steps[step];
+        const header=make('h4','pdf44-step-title',(step+1)+'. '+data.title);
+        header.id='pdf44-step-title';
+        solution.append(header,make('p','pdf44-step-text',data.text),make('div','pdf44-formula',data.formula),make('p','pdf44-hint',data.hint));
+      }else{
+        solution.classList.remove('pdf44-interactive-solution');
+        solution.append(make('p','',steps[step]));
+      }
       const actions=make('div','pdf-step-actions');
-      const prev=btn('← Önceki','',()=>{step--;renderAnswers(q);});prev.disabled=step===0;
-      const next=btn('Sonraki →','',()=>{step++;renderAnswers(q);});next.disabled=step===explanations[q.id].length-1;
-      actions.append(prev,make('span','pdf-step-index',(step+1)+' / '+explanations[q.id].length),next);
+      const prev=btn('← Önceki adım','',()=>{step--;renderAnswers(q);});prev.disabled=step===0;
+      const next=btn('Sonraki adım →','',()=>{step++;renderAnswers(q);});next.disabled=step===steps.length-1;
+      actions.append(prev,make('span','pdf-step-index','Adım '+(step+1)+' / '+steps.length),next);
       solution.append(actions);
+    } else {
+      solution.classList.remove('pdf44-interactive-solution');
     }
   }
   const note=$('#pdf-note');note.value=typeof a.note==='string'?a.note:'';
   $('#pdf-note-status').textContent=a.note?'Not bu cihazda kayıtlı.':'';
+  refreshPdf44Overlay();
 }
 function render(){
   if(!pdf)return;
@@ -308,7 +356,7 @@ $('#pdf-full-page').addEventListener('click',()=>{
 });
 $('#pdf-zoom').addEventListener('change',event=>{
   zoom=Number(event.target.value)||1;
-  document.querySelectorAll('.pdf-canvas-scroll canvas').forEach(c=>c.style.width=(zoom*100)+'%');
+  document.querySelectorAll('.pdf-canvas-scroll .pdf-crop-frame').forEach(frame=>frame.style.width=(zoom*100)+'%');
 });
 for(const section of Object.keys(SECTIONS)){
   $('#pdf-'+section).addEventListener('click',()=>{
