@@ -59,6 +59,15 @@ function loadState() {
   };
 }
 const state=loadState();
+// Optional direct link to a specific question, useful for a shared study session.
+const linkParams=new URLSearchParams(window.location.search);
+const linkedSection=linkParams.get('section');
+const linkedNumber=Number(linkParams.get('question'));
+if(Object.prototype.hasOwnProperty.call(questions,linkedSection) &&
+   Number.isInteger(linkedNumber) && linkedNumber>=1 && linkedNumber<=50){
+  state.section=linkedSection;
+  state.number=linkedNumber;
+}
 let pdf=null, pdfLib=null, pdfCache=new Map(), renderId=0, showWholePage=false, zoom=1, filter='all', solutionOpen=false, step=0;
 
 function save() {
