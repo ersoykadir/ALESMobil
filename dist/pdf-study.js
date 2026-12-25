@@ -167,9 +167,11 @@ async function renderCrop(rect,target,generation){
   canvas.setAttribute('role','img');
   canvas.setAttribute('aria-label','Kendi PDF dosyanızın '+pageNumber+'. sayfasından soru görüntüsü');
   const frame=make('div','pdf-crop-frame');
-  frame.style.width=(zoom*100)+'%';
+  const inlinePreview=target.id==='pdf44-inline-preview';
+  frame.style.width=inlinePreview?'100%':(zoom*100)+'%';
+  if(inlinePreview)frame.classList.add('pdf44-inline-frame');
   frame.append(canvas);
-  if(target.id==='pdf-question-holder' && state.section==='sayisal' && state.number===44){
+  if((target.id==='pdf-question-holder' || inlinePreview) && state.section==='sayisal' && state.number===44){
     frame.pdf44Rect=rect;
     frame.dataset.pdf44='true';
   }
@@ -221,12 +223,13 @@ function renderMap(){
   }
 }
 function refreshPdf44Overlay(){
-  const frame=$('#pdf-question-holder .pdf-crop-frame[data-pdf44="true"]');
-  if(!frame)return;
-  frame.querySelector('.pdf44-overlay')?.remove();
+  const frames=document.querySelectorAll('.pdf-crop-frame[data-pdf44="true"]');
   const q=questions.sayisal[43];
-  if(state.section==='sayisal' && state.number===44 && solutionOpen && attempt(q).submitted){
-    frame.append(makePdf44Overlay(frame.pdf44Rect,step));
+  for(const frame of frames){
+    frame.querySelector('.pdf44-overlay')?.remove();
+    if(state.section==='sayisal' && state.number===44 && solutionOpen && attempt(q).submitted){
+      frame.append(makePdf44Overlay(frame.pdf44Rect,step));
+    }
   }
 }
 function renderAnswers(q){
@@ -284,7 +287,16 @@ function renderAnswers(q){
       solution.replaceChildren(make('h3','',isPdf44?'Şekil üzerinde birlikte çözelim':'Adım adım çözüm'));
       if(isPdf44){
         solution.classList.add('pdf44-interactive-solution');
-        solution.append(make('p','pdf44-instruction','Renkli açıları, yukarıdaki orijinal PDF şeklinin üzerinde izle. Adımları ileri/geri alabilir veya doğrudan seçebilirsin.'));
+        solution.append(make('p','pdf44-instruction','Renkli işaretleri aşağıdaki şekil üzerinde izle. Aynı vurgular yukarıdaki tam soru görüntüsünde de görünür.'));
+        const preview=make('div','pdf44-inline-preview');
+        preview.id='pdf44-inline-preview';
+        preview.textContent='Şekil hazırlanıyor…';
+        solution.append(preview);
+        // A diagram-only view lets a phone user advance steps without scrolling
+        // back up to the entire question for every annotation change.
+        void renderCrop({page:15,left:60,top:96,right:169,bottom:208},preview,renderId).catch(()=>{
+          preview.textContent='Şekil önizlemesi açılamadı; yukarıdaki soru görüntüsüne bakabilirsin.';
+        });
         const tabs=make('div','pdf44-step-tabs');
         pdf44Steps.forEach((data,i)=>{
           const b=btn(String(i+1),'pdf44-step-tab',()=>{step=i;renderAnswers(q);});
@@ -356,7 +368,7 @@ $('#pdf-full-page').addEventListener('click',()=>{
 });
 $('#pdf-zoom').addEventListener('change',event=>{
   zoom=Number(event.target.value)||1;
-  document.querySelectorAll('.pdf-canvas-scroll .pdf-crop-frame').forEach(frame=>frame.style.width=(zoom*100)+'%');
+  document.querySelectorAll('.pdf-canvas-scroll .pdf-crop-frame:not(.pdf44-inline-frame)').forEach(frame=>frame.style.width=(zoom*100)+'%');
 });
 for(const section of Object.keys(SECTIONS)){
   $('#pdf-'+section).addEventListener('click',()=>{
