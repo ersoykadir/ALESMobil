@@ -17,18 +17,23 @@ npm test
 npm run check
 ```
 
-## GitHub Pages ile yayınlama
+## GitHub Pages ile geliştirme önizlemesi
 
-Bu uygulama tamamen statiktir. `.github/workflows/deploy-pages.yml` GitHub Actions ile `main` dalına yapılan her gönderimde `npm test` ve `npm run check` çalıştırır, ardından `dist/` dizinini yayınlar.
+Branch iş akışı: `feat/*` → `develop` → **GitHub Pages önizlemesi** → kullanıcı onayı → `main`.
+
+`.github/workflows/deploy-pages.yml` yalnızca `develop` dalına gelen `push` olayında çalışır (PR merge dahil). Önce `npm test` ve `npm run check` doğrulamalarını yapar; başarılı olursa `dist/` içeriğini GitHub Pages üzerinde yayınlar. `main` dalına merge etmek GitHub Pages'i yeniden yayınlamaz; `main` onaylanmış sürümü temsil eder.
 
 İlk kurulum (depo sahibi tarafından bir kez):
 
-1. Pull request #1'i `main` dalına birleştirin.
-2. [Repository Settings → Pages](https://github.com/ersoykadir/ALESMobil/settings/pages) sayfasından **Build and deployment → Source → GitHub Actions** seçin.
-3. **Actions** sekmesinde **Deploy ALESMobil to GitHub Pages** iş akışını çalıştırın (gerekirse `Run workflow` ile elle başlatın).
-4. Başarılı yayın sonrası site: **https://ersoykadir.github.io/ALESMobil/**
+1. [Repository Settings → Pages](https://github.com/ersoykadir/ALESMobil/settings/pages) sayfasında **Build and deployment → Source → GitHub Actions** seçin.
+2. Özelliği içeren PR'ı `develop` dalına merge edin.
+3. [Actions](https://github.com/ersoykadir/ALESMobil/actions) sekmesinde **Deploy ALESMobil to GitHub Pages** çalışmasının başarılı olduğunu doğrulayın.
+4. Önizleme: **https://ersoykadir.github.io/ALESMobil/**
+5. Önizlemeyi telefon ve masaüstünde inceleyin. Onay verdiğinizde `develop` → `main` PR'ını merge edin. Onay vermediğiniz değişiklikleri `main` dalına taşımayın.
 
-Güncellemeler `main` dalına geldikçe otomatik yayınlanır. GitHub Pages statik barındırma sağlar; kullanıcı ilerlemesi tarayıcıdaki `localStorage` içerisinde tutulmaya devam eder. Soruların herkese açık yayın hakkı kontrol edilmeden resmî sınav içeriğini repoya eklemeyin.
+**Not:** GitHub Pages, bir depo için tek Pages sitesi yayınlar. Bu URL `develop` dalının güncel önizlemesini gösterir; bu projede `main` için ikinci bir üretim sitesi değildir. Hem sabit üretim URL'si hem ayrı bir geliştirme URL'si gerekiyorsa ikinci bir yayın ortamı kurmak gerekir.
+
+Cevaplar tarayıcıdaki `localStorage` üzerinde saklanmaya devam eder. Soruların herkese açık yayın hakkı kontrol edilmeden resmî sınav içeriğini repoya eklemeyin.
 
 ## Çalışma akışı
 
