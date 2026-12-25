@@ -17,6 +17,19 @@ npm test
 npm run check
 ```
 
+## GitHub Pages ile yayınlama
+
+Bu uygulama tamamen statiktir. `.github/workflows/deploy-pages.yml` GitHub Actions ile `main` dalına yapılan her gönderimde `npm test` ve `npm run check` çalıştırır, ardından `dist/` dizinini yayınlar.
+
+İlk kurulum (depo sahibi tarafından bir kez):
+
+1. Pull request #1'i `main` dalına birleştirin.
+2. [Repository Settings → Pages](https://github.com/ersoykadir/ALESMobil/settings/pages) sayfasından **Build and deployment → Source → GitHub Actions** seçin.
+3. **Actions** sekmesinde **Deploy ALESMobil to GitHub Pages** iş akışını çalıştırın (gerekirse `Run workflow` ile elle başlatın).
+4. Başarılı yayın sonrası site: **https://ersoykadir.github.io/ALESMobil/**
+
+Güncellemeler `main` dalına geldikçe otomatik yayınlanır. GitHub Pages statik barındırma sağlar; kullanıcı ilerlemesi tarayıcıdaki `localStorage` içerisinde tutulmaya devam eder. Soruların herkese açık yayın hakkı kontrol edilmeden resmî sınav içeriğini repoya eklemeyin.
+
 ## Çalışma akışı
 
 - Sayısal veya Sözel bölümünü seçin, bir şık işaretleyin ve **Cevabı kontrol et** düğmesine dokunun.
