@@ -181,6 +181,13 @@ async function renderCrop(rect,target,generation){
 async function renderPDF(q){
   const generation=++renderId;
   const target=$('#pdf-question-holder'),context=$('#pdf-context-holder');
+  // Recreate the inline diagram after changing zoom/full-page mode. The
+  // earlier in-flight render has an obsolete generation and is discarded.
+  if(q.id===PDF44_ID && solutionOpen){
+    const preview=$('#pdf44-inline-preview');
+    if(preview)void renderCrop({page:15,left:60,top:96,right:169,bottom:208},preview,generation)
+      .catch(()=>{preview.textContent='Şekil önizlemesi gösterilemedi.';});
+  }
   target.textContent='PDF sorusu açılıyor…';
   const c=$('#pdf-context-block');c.hidden=!q.context||showWholePage;
   if(!c.hidden){
