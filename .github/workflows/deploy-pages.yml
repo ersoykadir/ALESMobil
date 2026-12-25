@@ -18,7 +18,7 @@ jobs:
     name: Validate and publish static site
     runs-on: ubuntu-latest
     environment:
-      name: github-pages
+      name: alesmobil-preview
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Check out repository
