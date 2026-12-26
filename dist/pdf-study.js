@@ -1,5 +1,5 @@
 import {EXAM_LABEL, PDF_PAGE_COUNT, PDF_MAX_BYTES, SECTIONS, letters, questions} from './pdf-questions.js';
-import {PDF44_ID, pdf44Steps, makePdf44Overlay, pdf44AngleLegend} from './pdf44-overlay.js';
+import {PDF44_ID, PDF44_PREVIEW, pdf44Steps, makePdf44Overlay, pdf44AngleLegend} from './pdf44-overlay.js';
 
 const $ = s => document.querySelector(s);
 const STORAGE = 'alesmobil-personal-pdf-progress-v1';
@@ -194,7 +194,7 @@ async function renderPDF(q){
   // earlier in-flight render has an obsolete generation and is discarded.
   if(q.id===PDF44_ID && solutionOpen){
     const preview=$('#pdf44-inline-preview');
-    if(preview)void renderCrop({page:15,left:60,top:96,right:169,bottom:208},preview,generation)
+    if(preview)void renderCrop(PDF44_PREVIEW,preview,generation)
       .catch(()=>{preview.textContent='Şekil önizlemesi gösterilemedi.';});
   }
   target.textContent='PDF sorusu açılıyor…';
@@ -303,7 +303,7 @@ function renderAnswers(q){
       solution.replaceChildren(make('h3','',isPdf44?'Şekil üzerinde birlikte çözelim':'Adım adım çözüm'));
       if(isPdf44){
         solution.classList.add('pdf44-interactive-solution');
-        solution.append(make('p','pdf44-instruction','Açı yayı ve derece etiketi aynı renkte. Hangi açı olduğunu hemen altındaki ∠DFL benzeri üç harfli koddan görebilirsin: ortadaki harf açının köşesidir.'));
+        solution.append(make('p','pdf44-instruction','Kesik çizgi, her yayı kendi derecesine bağlar. Açı adının ortasındaki harf köşeyi gösterir. Örneğin ∠DFL’nin köşesi F’dir.'));
         const preview=make('div','pdf44-inline-preview');
         preview.id='pdf44-inline-preview';
         preview.textContent='Şekil hazırlanıyor…';
@@ -311,7 +311,7 @@ function renderAnswers(q){
         const legend=make('div','pdf44-angle-legend');
         legend.setAttribute('aria-label','Bu adımdaki açıların köşeleri ve dereceleri');
         for(const angle of pdf44AngleLegend(step)){
-          const key=make('div','pdf44-angle-key pdf44-key-'+angle.color);
+          const key=make('div','pdf44-angle-key pdf44-'+angle.color);
           key.append(make('span','pdf44-key-dot'));
           key.append(make('strong','pdf44-key-name','∠'+angle.code));
           key.append(make('span','pdf44-key-value',angle.degrees+'°'));
@@ -321,7 +321,7 @@ function renderAnswers(q){
         solution.append(legend);
         // A diagram-only view lets a phone user advance steps without scrolling
         // back up to the entire question for every annotation change.
-        void renderCrop({page:15,left:60,top:96,right:169,bottom:208},preview,renderId).catch(()=>{
+        void renderCrop(PDF44_PREVIEW,preview,renderId).catch(()=>{
           preview.textContent='Şekil önizlemesi açılamadı; yukarıdaki soru görüntüsüne bakabilirsin.';
         });
         const tabs=make('div','pdf44-step-tabs');

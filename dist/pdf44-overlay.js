@@ -3,11 +3,11 @@
 // Coordinates are in PDF page-15 points (origin at top left).
 export const PDF44_ID = 'sayisal-44';
 export const PDF44_PAGE = 15;
+export const PDF44_PREVIEW = Object.freeze({page:PDF44_PAGE, left:60, top:89, right:169, bottom:208});
 export const PDF44_POINTS = Object.freeze({
-  K: [84, 144], D: [113, 179], C: [114, 102],
-  M: [140, 102], E: [138, 145], L: [133, 200], B: [159, 179],
-  // Auxiliary point, not part of the original PDF labels:
-  F: [135, 179]
+  K: [87.8,147], D: [115.8,178.5], C: [114.4,100.5],
+  M: [140.8,99], E: [138.5,142.8], L: [135.4,200.4], B: [158.8,178.5],
+  F: [136.6,178.5] // Auxiliary intersection of AB and LM.
 });
 
 export const pdf44Steps = Object.freeze([
@@ -15,8 +15,8 @@ export const pdf44Steps = Object.freeze([
     title: 'D’deki ters açı: 48°',
     text: 'Verilen açı ∠ADK = 48°’dir. F, LM doğrusunun AB ile kesişim noktası olsun. AB ve KL, D’de kesiştiği için ∠FDL, ∠ADK’nin ters açısıdır. Dolayısıyla ∠FDL = 48°.',
     formula: '∠FDL = ∠ADK = 48°',
-    hint: 'Turuncu çizgi ADK açısının karşısındaki FDL açısını vurgular. Paralellik kullanılmıyor.',
-    accent: 'turuncu'
+    hint: 'Mor yay, ∠ADK’nin karşısındaki ∠FDL’yi gösterir.',
+    accent: 'mor'
   },
   {
     title: 'DFL üçgeninde: 87°',
@@ -41,38 +41,37 @@ export const pdf44Steps = Object.freeze([
   }
 ]);
 
-// Every value has an explicit mathematical angle (middle letter = vertex).
-// Arcs are computed from the actual two rays, rather than drawn by eye.
-// In the PDF viewer earlier stages remain faint to keep the current step legible.
-const angleDefinitions = Object.freeze([
-  {code:'FDL', degrees:48, step:0, from:'F', vertex:'D', to:'L', radius:10, badge:[93,187,26]},
-  {code:'DLF', degrees:45, step:1, from:'D', vertex:'L', to:'F', radius:10, badge:[106,184,26]},
-  {code:'DFL', degrees:87, step:1, from:'D', vertex:'F', to:'L', radius:10, badge:[141,186,26]},
-  {code:'EFB', degrees:87, step:2, from:'E', vertex:'F', to:'B', radius:11, badge:null},
-  {code:'EBF', degrees:60, step:2, from:'E', vertex:'B', to:'F', radius:11, badge:[141,159,27]},
-  {code:'BEF', degrees:33, step:2, from:'B', vertex:'E', to:'F', radius:12, badge:[105,140,27]},
-  {code:'CEL', degrees:147, step:3, from:'C', vertex:'E', to:'L', radius:15, badge:[86,151,44]}
-]);
-const stepColors=['orange','purple','blue','green'];
-const lineLayers=[
-  '<path class="pdf44-highlight" d="M84 144 L113 179 L133 200"/>',
-  '<path class="pdf44-highlight" d="M113 179 L135 179 L133 200 Z"/>',
-  '<path class="pdf44-highlight" d="M138 145 L135 179 L159 179 Z"/>',
-  '<path class="pdf44-highlight" d="M114 102 L138 145 L133 200"/>'
+// Each label center is in PDF coordinates, in the whitespace near its vertex.
+// The code also defines the rays and their common vertex.
+const angles = {
+  FDL: {degrees:48,  color:'purple-mid',   radius:7,  label:[107.5,193.5]},
+  DLF: {degrees:45,  color:'purple-light', radius:8,  label:[122,202]},
+  DFL: {degrees:87,  color:'purple-dark',  radius:6,  label:[150,187]},
+  EFB: {degrees:87,  color:'blue-mid',     radius:7,  label:[123,165]},
+  EBF: {degrees:60,  color:'blue-light',   radius:8,  label:[153,188]},
+  BEF: {degrees:33,  color:'blue-dark',    radius:10, label:[156,150]},
+  CEL: {degrees:147, color:'green',        radius:8,  label:[119,161.5]}
+};
+const layers = [
+  {color:'purple', points:'KDL', codes:['FDL']},
+  {color:'purple', points:'DFLD', codes:['FDL','DLF','DFL']},
+  {color:'blue',   points:'EFBE', codes:['EFB','EBF','BEF']},
+  {color:'green',  points:'CEL', codes:['CEL']}
 ];
 
 export function pdf44AngleLegend(stage) {
-  if(!Number.isInteger(stage)||stage<0||stage>3)throw new RangeError('Invalid solution step');
-  return angleDefinitions.filter(a=>a.step===stage).map(a=>({
-    code:a.code, degrees:a.degrees, color:stepColors[a.step],
-    vertex:a.vertex, from:a.from, to:a.to
-  }));
+  if(!Number.isInteger(stage)||stage<0||stage>=layers.length) throw new RangeError('Invalid solution step');
+  return layers[stage].codes.map(code=>{
+    const [from,vertex,to]=code;
+    const {degrees,color}=angles[code];
+    return {code,degrees,color,vertex,from,to};
+  });
 }
 
-const precision = n => Math.round(n*100)/100;
+const precision = n => Math.round(n*1000)/1000;
 
 // SVG's increasing angles rotate clockwise due to screen Y increasing downward.
-export function pdf44ArcPath(angle) {
+function arcGeometry(angle) {
   const vertex=PDF44_POINTS[angle.vertex];
   const from=PDF44_POINTS[angle.from];
   const to=PDF44_POINTS[angle.to];
@@ -84,36 +83,50 @@ export function pdf44ArcPath(angle) {
   if(delta>Math.PI){[start,finish]=[finish,start];delta=Math.PI*2-delta;}
   const px=t=>precision(vertex[0]+r*Math.cos(t));
   const py=t=>precision(vertex[1]+r*Math.sin(t));
-  const ending=start+delta;
-  return 'M '+px(start)+' '+py(start)+' A '+r+' '+r+' 0 0 1 '+px(ending)+' '+py(ending);
+  const end=start+delta, mid=start+delta/2;
+  return {
+    path:`M ${px(start)} ${py(start)} A ${r} ${r} 0 0 1 ${px(end)} ${py(end)}`,
+    midpoint:[px(mid),py(mid)]
+  };
 }
 
-function angleMarkup(a) {
-  let content='<path class="pdf44-angle-arc" data-angle="'+a.code+'" d="'+pdf44ArcPath(a)+'"/>';
-  if(a.badge) {
-    const [x,y,width]=a.badge;
-    const cx=precision(x+width/2);
-    content+='<g class="pdf44-angle-badge" data-angle-label="'+a.code+'">'
-      +'<rect class="pdf44-label-bg" x="'+x+'" y="'+y+'" width="'+width+'" height="14" rx="4"/>'
-      +'<text class="pdf44-label" x="'+cx+'" y="'+(y+10)+'" text-anchor="middle">'+(a.code==='CEL'?'x=147°':a.degrees+'°')+'</text>'
-      +'</g>';
-  }
-  return content;
+export function pdf44ArcPath(angle) {
+  return arcGeometry(angle).path;
+}
+
+function angleMarkup(angle, current) {
+  const {code,color,degrees}=angle;
+  const {radius,label:[x,y]}=angles[code];
+  const {path,midpoint:[mx,my]}=arcGeometry({...angle,radius});
+  const width=code==='CEL'?24:14;
+  const value=code==='CEL'?'x=147°':degrees+'°';
+  // Draw to the center underneath the opaque badge so the line meets its edge.
+  const badge=current ? `
+    <line class="pdf44-leader" data-leader="${code}" x1="${mx}" y1="${my}" x2="${x}" y2="${y}"/>
+    <g class="pdf44-angle-badge" data-angle-label="${code}">
+      <rect class="pdf44-label-bg" x="${x-width/2}" y="${y-4}" width="${width}" height="8" rx="2.5"/>
+      <text class="pdf44-label" x="${x}" y="${y+1.9}" text-anchor="middle">${value}</text>
+    </g>` : '';
+  return `<g class="pdf44-${color}">
+    <path class="pdf44-angle-arc" data-angle="${code}" d="${path}"/>${badge}
+  </g>`;
 }
 
 export function pdf44OverlayMarkup(stage) {
-  if(!Number.isInteger(stage) || stage<0 || stage>=pdf44Steps.length) {
-    throw new RangeError('PDF 44 annotation stage must be 0..3');
-  }
-  const layers=[];
-  for(let i=0;i<=stage;i++) {
-    const className='pdf44-layer pdf44-'+stepColors[i]+' '+(i===stage?'pdf44-current':'pdf44-past');
-    const angles=angleDefinitions.filter(a=>a.step===i);
-    layers.push('<g class="'+className+'" data-step="'+i+'">'+lineLayers[i]
-      +angles.map(angleMarkup).join('')+'</g>');
-  }
-  if(stage>=1)layers.push('<g class="pdf44-vertex-name"><circle cx="135" cy="179" r="2.4"/><text x="138" y="176">F</text></g>');
-  return layers.join('\n');
+  const active=pdf44AngleLegend(stage);
+  const markup=layers.slice(0,stage+1).map(({color,points},i)=>{
+    const current=i===stage;
+    const path=[...points].map(key=>PDF44_POINTS[key].join(' ')).join(' L');
+    // The first angle carries over into the complete DFL triangle.
+    const visible=current ? active : pdf44AngleLegend(i).filter(a=>!layers[i+1].codes.includes(a.code));
+    return `<g class="pdf44-layer pdf44-${color} ${current?'pdf44-current':'pdf44-past'}" data-step="${i}">
+      <path class="pdf44-highlight" d="M${path}"/>
+      ${visible.map(a=>angleMarkup(a,current)).join('')}
+    </g>`;
+  });
+  const [x,y]=PDF44_POINTS.F;
+  markup.push(`<g class="pdf44-vertex-name"><circle cx="${x}" cy="${y}" r="1.25"/><text x="${x-5}" y="${y-2}">F</text></g>`);
+  return markup.join('\n');
 }
 
 export function makePdf44Overlay(rect, stage) {

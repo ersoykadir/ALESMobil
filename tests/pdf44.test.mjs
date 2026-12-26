@@ -70,7 +70,7 @@ test('F is a legitimate intersection point; the proof does not assume a parallel
 
 test('each displayed degree and vertex code correspond to a colored arc',()=>{
   const expected=[
-    ['FDL'],['DLF','DFL'],['EFB','EBF','BEF'],['CEL']
+    ['FDL'],['FDL','DLF','DFL'],['EFB','EBF','BEF'],['CEL']
   ];
   for(let stage=0;stage<4;stage++){
     const markup=pdf44OverlayMarkup(stage);
@@ -105,4 +105,27 @@ test('angle arcs start and end on the correct rays without assuming visual orien
   assert.ok((aligned(startVec,targetVec1)&&aligned(endVec,targetVec2))||
             (aligned(startVec,targetVec2)&&aligned(endVec,targetVec1)));
   assert.equal(defs[0].code,'CEL');
+});
+
+test('only active angles have labels and leaders, with distinct tones per triangle',()=>{
+  for (const stage of [0,1,2,3]) {
+    const markup=pdf44OverlayMarkup(stage);
+    const legend=pdf44AngleLegend(stage);
+    const codes=legend.map(a=>a.code);
+    assert.deepEqual([...markup.matchAll(/data-leader="(\w+)"/g)].map(m=>m[1]),codes);
+    assert.deepEqual([...markup.matchAll(/data-angle-label="(\w+)"/g)].map(m=>m[1]),codes);
+    assert.equal(new Set(legend.map(a=>a.color)).size,legend.length);
+    assert.equal(new Set(legend.map(a=>a.color.split('-')[0])).size,1);
+    for (const {code,color,vertex} of legend) {
+      const arc=markup.match(new RegExp('<g class="pdf44-'+color+'">\\s*<path [^>]+data-angle="'+code+'" d="([^"]+)"'));
+      assert.ok(arc,code);
+      const [sx,sy,r,,,,,ex,ey]=arc[1].match(/[\d.]+/g).map(Number);
+      const [x,y]=PDF44_POINTS[vertex];
+      const leader=markup.match(new RegExp('data-leader="'+code+'" x1="([\\d.]+)" y1="([\\d.]+)"'));
+      const dx=(sx+ex)/2-x,dy=(sy+ey)/2-y;
+      const scale=r/Math.hypot(dx,dy);
+      assert.ok(Math.hypot(leader[1]-x-dx*scale,leader[2]-y-dy*scale)<0.04,code+' starts at arc midpoint');
+    }
+  }
+  assert.notEqual(pdf44AngleLegend(1)[0].color.split('-')[0],pdf44AngleLegend(2)[0].color.split('-')[0]);
 });
