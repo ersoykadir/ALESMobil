@@ -47,3 +47,15 @@ test('overlay viewport follows both cropped and full page coordinates',()=>{
     assert.throws(()=>makePdf44Overlay({...rect,right:20},2));
   }finally{if(old===undefined)delete globalThis.document;else globalThis.document=old;}
 });
+
+test('auxiliary line through K stops before E and never implies KE is parallel to AB',()=>{
+  const markup=pdf44OverlayMarkup(0);
+  const helper=markup.match(/class="pdf44-guide"[^>]+x1="(\\d+)" y1="(\\d+)" x2="(\\d+)" y2="(\\d+)"/);
+  assert.ok(helper,'missing short helper line');
+  const [,x1,y1,x2,y2]=helper.map((v,i)=>i===0?v:Number(v));
+  assert.equal(x1,PDF44_POINTS.K[0]);
+  assert.equal(y1,y2);
+  assert.ok(x2 < PDF44_POINTS.E[0]-20,'helper must not look like the segment KE');
+  assert.match(pdf44Steps[0].text,/KE ∥ AB/);
+  assert.match(pdf44Steps[0].hint,/E’ye uzanmaz/);
+});
