@@ -95,7 +95,7 @@ function angleMarkup(a) {
     const cx=precision(x+width/2);
     content+='<g class="pdf44-angle-badge" data-angle-label="'+a.code+'">'
       +'<rect class="pdf44-label-bg" x="'+x+'" y="'+y+'" width="'+width+'" height="14" rx="4"/>'
-      +'<text class="pdf44-label" x="'+cx+'" y="'+(y+10)+'" text-anchor="middle">'+a.degrees+'°</text>'
+      +'<text class="pdf44-label" x="'+cx+'" y="'+(y+10)+'" text-anchor="middle">'+(a.code==='CEL'?'x=147°':a.degrees+'°')+'</text>'
       +'</g>';
   }
   return content;
