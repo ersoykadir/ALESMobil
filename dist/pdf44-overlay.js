@@ -10,9 +10,9 @@ export const PDF44_POINTS = Object.freeze({
 export const pdf44Steps = Object.freeze([
   {
     title: 'K noktasındaki 42°',
-    text: 'D’deki 48° açı, yatay AB doğrusu ile KD arasındadır. K, D ve L doğrusal; ayrıca KL ⟂ KM. Dolayısıyla KM’nin yatayla yaptığı açı 90° − 48° = 42° olur.',
+    text: 'KE ∥ AB bilgisi verilmemiştir ve bu kabul edilmez. Bunun yerine K’den AB’ye paralel kısa bir yardımcı doğru çiziyoruz. D’deki 48° nedeniyle KD bu yardımcı doğruyla 48° yapar. KD, KL üzerinde ve KL ⟂ KM olduğundan KM ile yardımcı doğru arasındaki açı 90° − 48° = 42° olur.',
     formula: '90° − 48° = 42°',
-    hint: 'Turuncu çizgilerde K köşesini ve yatay yardımcı doğrultuyu incele.',
+    hint: 'Kesikli kısa çizgi K noktasından geçen yardımcı paraleldir; E’ye uzanmaz. KE ∥ AB varsayımı yapmıyoruz.',
     accent: 'turuncu'
   },
   {
@@ -40,7 +40,7 @@ export const pdf44Steps = Object.freeze([
 
 // Our own educational SVG markup, with no PDF pixels or original diagram paths.
 const annotationLayers = [
-  '<g class="pdf44-layer pdf44-orange"><line class="pdf44-guide" x1="84" y1="144" x2="146" y2="144"/><path class="pdf44-highlight" d="M84 144 L140 102"/><path class="pdf44-arc" d="M101 144 A17 17 0 0 0 98 134"/><circle class="pdf44-dot" cx="84" cy="144" r="2.6"/><rect class="pdf44-label-bg" x="92" y="115" width="32" height="15" rx="4"/><text class="pdf44-label" x="108" y="126" text-anchor="middle">42°</text></g>',
+  '<g class="pdf44-layer pdf44-orange"><line class="pdf44-guide" x1="84" y1="144" x2="107" y2="144"/><path class="pdf44-highlight" d="M84 144 L140 102"/><path class="pdf44-arc" d="M101 144 A17 17 0 0 0 98 134"/><circle class="pdf44-dot" cx="84" cy="144" r="2.6"/><rect class="pdf44-label-bg" x="92" y="115" width="32" height="15" rx="4"/><text class="pdf44-label" x="108" y="126" text-anchor="middle">42°</text></g>',
   '<g class="pdf44-layer pdf44-purple"><path class="pdf44-highlight" d="M140 102 L133 200"/><circle class="pdf44-dot" cx="140" cy="102" r="2.6"/><path class="pdf44-arc" d="M126 110 Q135 113 139 118"/><rect class="pdf44-label-bg" x="141" y="102" width="27" height="15" rx="4"/><text class="pdf44-label" x="154.5" y="113" text-anchor="middle">45°</text><rect class="pdf44-label-bg" x="142" y="128" width="26" height="15" rx="4"/><text class="pdf44-label" x="155" y="139" text-anchor="middle">87°</text></g>',
   '<g class="pdf44-layer pdf44-blue"><path class="pdf44-highlight" d="M114 102 L159 179"/><path class="pdf44-arc" d="M128 127 A20 20 0 0 1 139 125"/><circle class="pdf44-dot" cx="138" cy="145" r="3"/><rect class="pdf44-label-bg" x="123" y="109" width="29" height="15" rx="4"/><text class="pdf44-label" x="137.5" y="120" text-anchor="middle">33°</text><rect class="pdf44-label-bg" x="140" y="158" width="27" height="15" rx="4"/><text class="pdf44-label" x="153.5" y="169" text-anchor="middle">60°</text></g>',
   '<g class="pdf44-layer pdf44-green"><path class="pdf44-highlight" d="M114 102 L138 145 L133 200"/><path class="pdf44-arc pdf44-final-arc" d="M130.2 131.1 A16 16 0 0 0 136.9 161"/><circle class="pdf44-dot" cx="138" cy="145" r="3.4"/><rect class="pdf44-label-bg" x="91" y="151" width="44" height="17" rx="5"/><text class="pdf44-label pdf44-final-label" x="113" y="163.3" text-anchor="middle">x=147°</text></g>'
