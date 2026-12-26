@@ -16,7 +16,7 @@ test('real PDF question #44 metadata and answer match the reference',()=>{
 });
 
 test('each step reveals cumulative independent SVG annotation layers',()=>{
-  const prefixes=['42°','45°','33°','x=147°'];
+  const prefixes=['48°','87°','33°','x=147°'];
   pdf44Steps.forEach((data,idx)=>{
     const markup=pdf44OverlayMarkup(idx);
     assert.ok(markup.includes(prefixes[idx]));
@@ -48,17 +48,22 @@ test('overlay viewport follows both cropped and full page coordinates',()=>{
   }finally{if(old===undefined)delete globalThis.document;else globalThis.document=old;}
 });
 
-test('auxiliary line through K stops before E and never implies KE is parallel to AB',()=>{
-  const markup=pdf44OverlayMarkup(0);
-  const guide=markup.match(/<line class="pdf44-guide"[^>]+>/)?.[0];
-  assert.ok(guide,'missing short helper line');
-  const x1=Number(guide.match(/x1="([0-9]+)"/)?.[1]);
-  const y1=Number(guide.match(/y1="([0-9]+)"/)?.[1]);
-  const x2=Number(guide.match(/x2="([0-9]+)"/)?.[1]);
-  const y2=Number(guide.match(/y2="([0-9]+)"/)?.[1]);
-  assert.equal(x1,PDF44_POINTS.K[0]);
-  assert.equal(y1,y2);
-  assert.ok(x2 < PDF44_POINTS.E[0]-20,'helper must not look like the segment KE');
-  assert.match(pdf44Steps[0].text,/KE ∥ AB/);
-  assert.match(pdf44Steps[0].hint,/E’ye uzanmaz/);
+test('F is a legitimate intersection point; the proof does not assume a parallel',()=>{
+  const {D,F,L,M,B}=PDF44_POINTS;
+  // F is strictly inside AB, to the right of D and left of B.
+  assert.equal(F[1],D[1]);assert.equal(F[1],B[1]);
+  assert.ok(D[0]<F[0] && F[0]<B[0]);
+  // F lies on LM within tolerance of rounded page coordinates.
+  const cross=(F[0]-L[0])*(M[1]-L[1])-(F[1]-L[1])*(M[0]-L[0]);
+  const segmentLength=Math.hypot(M[0]-L[0],M[1]-L[1]);
+  assert.ok(Math.abs(cross)/segmentLength<1);
+  const first=pdf44OverlayMarkup(0);
+  assert.ok(!first.includes('x1="84" y1="144" x2="107" y2="144"'));
+  assert.match(pdf44Steps[0].text,/ters açısıdır/);
+  assert.match(pdf44Steps[1].text,/DFL üçgeninin/);
+  assert.match(pdf44Steps[2].text,/EFB üçgeninde/);
+  assert.match(pdf44Steps[3].text,/bütünlerdir/);
+  assert.equal(180-48-45,87);
+  assert.equal(180-87-60,33);
+  assert.equal(180-33,147);
 });
