@@ -76,19 +76,24 @@
 .pdf-crop-frame{display:block;position:relative;max-width:none}
 .pdf-crop-frame canvas{display:block;width:100%;height:auto;max-width:none}
 .pdf44-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
-.pdf44-layer{stroke-linecap:round;stroke-linejoin:round;--ink:#a2602d}
-.pdf44-orange{--ink:#be6423}
-.pdf44-purple{--ink:#7346a8}
-.pdf44-blue{--ink:#2d72b4}
-.pdf44-green{--ink:#197c57}
-.pdf44-overlay .pdf44-highlight{fill:none;stroke:var(--ink);stroke-width:2.1;opacity:.8}
-.pdf44-overlay .pdf44-guide{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-dasharray:3 3;opacity:.8}
-.pdf44-overlay .pdf44-arc{fill:none;stroke:var(--ink);stroke-width:2.1}
-.pdf44-overlay .pdf44-final-arc{stroke-width:3.2}
-.pdf44-overlay .pdf44-dot{fill:var(--ink);stroke:#fff;stroke-width:.75}
-.pdf44-overlay .pdf44-label-bg{fill:#fffdf9;fill-opacity:.95;stroke:var(--ink);stroke-width:.65}
-.pdf44-overlay .pdf44-label{font-size:9px;font-family:system-ui,sans-serif;font-weight:800;fill:var(--ink);stroke:none;paint-order:stroke}
-.pdf44-overlay .pdf44-final-label{font-size:9.7px}
+.pdf44-layer{stroke-linecap:round;stroke-linejoin:round}
+.pdf44-purple{--angle-color:#7547b0}
+.pdf44-purple-light{--angle-color:#9460c0}
+.pdf44-purple-mid{--angle-color:#733bad}
+.pdf44-purple-dark{--angle-color:#431879}
+.pdf44-blue{--angle-color:#2879bd}
+.pdf44-blue-light{--angle-color:#147eb6}
+.pdf44-blue-mid{--angle-color:#145fc2}
+.pdf44-blue-dark{--angle-color:#113977}
+.pdf44-green{--angle-color:#107553}
+.pdf44-overlay .pdf44-highlight{fill:none;stroke:var(--angle-color);stroke-width:1.25;opacity:.72}
+.pdf44-overlay .pdf44-angle-arc{fill:none;stroke:var(--angle-color);stroke-width:1.55}
+.pdf44-overlay .pdf44-leader{stroke:var(--angle-color);stroke-width:.65;stroke-dasharray:1.15 1.35;opacity:.55}
+.pdf44-overlay .pdf44-label-bg{fill:white;stroke:var(--angle-color);stroke-width:.45;stroke-opacity:.5}
+.pdf44-overlay .pdf44-label{font:700 5.25px system-ui,sans-serif;fill:var(--angle-color)}
+.pdf44-overlay .pdf44-past{opacity:.18}
+.pdf44-vertex-name circle{fill:#34483e;stroke:white;stroke-width:.45}
+.pdf44-vertex-name text{fill:#263e31;stroke:white;stroke-width:1;paint-order:stroke;font-size:5.5px;font-weight:700}
 .pdf44-interactive-solution{border-color:#c3d8c4!important;background:#f6faf5!important}
 .pdf44-instruction{font-size:12px;line-height:1.7;color:#586c58}
 .pdf44-inline-preview{width:100%;margin:12px 0 15px;border-radius:12px;overflow:hidden;background:#fff;border:1px solid #d5e2d5;min-height:175px;display:block}
@@ -103,22 +108,9 @@
 .pdf44-hint{font-size:11px;line-height:1.55;color:#657964;font-style:italic}
 @media(max-width:620px){.pdf44-inline-preview{min-height:0}.pdf44-step-text{font-size:12px}.pdf44-formula{font-size:15px}.pdf44-step-tabs{gap:5px}.pdf44-step-tab{min-height:43px}}
 
-/* Angle identity: same color for the vertex arc, number and step legend. */
-.pdf44-overlay .pdf44-angle-arc{fill:none;stroke:var(--ink);stroke-width:2.8;stroke-linecap:round}
-.pdf44-overlay .pdf44-past{opacity:.22}
-.pdf44-overlay .pdf44-past .pdf44-angle-badge{display:none}
-.pdf44-overlay .pdf44-current .pdf44-angle-arc{stroke-width:3.1}
-.pdf44-overlay .pdf44-angle-badge .pdf44-label-bg{stroke-width:1.2;fill:#fffdf9;fill-opacity:.98}
-.pdf44-overlay .pdf44-angle-badge .pdf44-label{font-size:9px;font-weight:800}
-.pdf44-vertex-name circle{fill:#34483e;stroke:white;stroke-width:1}
-.pdf44-vertex-name text{fill:#263e31;stroke:white;stroke-width:2;paint-order:stroke;font-size:9px;font-weight:800}
 .pdf44-angle-legend{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:8px 0 13px}
 .pdf44-angle-key{display:inline-flex;gap:5px;align-items:center;min-height:35px;padding:7px 9px;background:#fff;border:1px solid #dfe8dd;border-radius:9px;font-size:12px;white-space:nowrap}
 .pdf44-key-dot{width:9px;height:9px;flex:none;border-radius:100%;background:var(--angle-color)}
 .pdf44-key-name{font-size:12px;font-weight:700;color:#405047}
 .pdf44-key-value{font-size:12px;font-weight:800;color:var(--angle-color)}
-.pdf44-key-orange{--angle-color:#be6423}
-.pdf44-key-purple{--angle-color:#7346a8}
-.pdf44-key-blue{--angle-color:#2d72b4}
-.pdf44-key-green{--angle-color:#197c57}
 @media(max-width:620px){.pdf44-angle-legend{gap:5px}.pdf44-angle-key{padding:6px 8px;min-height:34px;font-size:11px}.pdf44-key-name,.pdf44-key-value{font-size:11px}}
