@@ -51,6 +51,8 @@ Bu ekranda kopyalanmış metin yerine orijinal PDF'den kesitler gösterilir. İ�
 4. Soru görselinin üzerinde ve açıklama panelindeki yakın plan orijinal şeklin üzerinde sırasıyla **48° ters açı, DFL üçgeninde 87°, EFB üçgeninde 33°, x = 147°** işaretlemeleri belirir. Her adımın gerekçesi ve formülü ayrı gösterilir. Doğru cevap **C**.
 5. **Yakınlaştır** veya **Tam sayfa** kontrollerini kullanarak SVG işaretlemelerinin PDF ile birlikte ölçeklendiğini kontrol edin.
 
+Açıların üzerinde doğru geometrik köşeye yerleştirilmiş yaylar vardır. Yay, derece etiketi ve çözüm panelindeki `∠DFL = 87°` gibi açı kodu **aynı adım rengi** ile gösterilir. Üç harfli kodda ortadaki harf tepe noktasıdır; eski adımlar hafifletilir ve sayısal etiketleri gizlenerek PDF üstü kalabalık azaltılır.
+
 PDF görüntüsü **kullanıcının cihazında açtığı dosyadan** üretilir. Repo yalnızca bağımsız açıklama ve anotasyon koordinatlarını içerir; sınav PDF'sini veya çizimini barındırmaz. Koordinatlar bu 36 sayfalık PDF'nin 15. sayfası için ayarlanmıştır. PDF'nin farklı dizilmiş sürümleri desteklenmeyebilir.
 
 İlgili kaynak: `dist/pdf44-overlay.js`, yerleştirme: `dist/pdf-study.js`, doğrulama: `tests/pdf44.test.mjs`.
