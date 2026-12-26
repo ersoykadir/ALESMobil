@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {lookup,letters} from '../dist/pdf-questions.js';
-import {PDF44_ID,PDF44_PAGE,PDF44_POINTS,pdf44Steps,pdf44OverlayMarkup,makePdf44Overlay} from '../dist/pdf44-overlay.js';
+import {PDF44_ID,PDF44_PAGE,PDF44_POINTS,pdf44Steps,pdf44OverlayMarkup,makePdf44Overlay,pdf44AngleLegend,pdf44ArcPath} from '../dist/pdf44-overlay.js';
 
 test('real PDF question #44 metadata and answer match the reference',()=>{
   const question=lookup('sayisal',44);
@@ -66,4 +66,43 @@ test('F is a legitimate intersection point; the proof does not assume a parallel
   assert.equal(180-48-45,87);
   assert.equal(180-87-60,33);
   assert.equal(180-33,147);
+});
+
+test('each displayed degree and vertex code correspond to a colored arc',()=>{
+  const expected=[
+    ['FDL'],['DLF','DFL'],['EFB','EBF','BEF'],['CEL']
+  ];
+  for(let stage=0;stage<4;stage++){
+    const markup=pdf44OverlayMarkup(stage);
+    const legend=pdf44AngleLegend(stage);
+    assert.deepEqual(legend.map(a=>a.code),expected[stage]);
+    assert.equal(markup.match(/class="pdf44-layer /g)?.length,stage+1);
+    for(const angle of legend){
+      assert.equal(angle.code[1],angle.vertex,'middle letter is vertex of '+angle.code);
+      assert.ok(markup.includes('data-angle="'+angle.code+'"'),'missing '+angle.code+' angle arc');
+      assert.ok(markup.includes('pdf44-'+angle.color),'missing matching arc color '+angle.color);
+      assert.ok(angle.degrees>0 && angle.degrees<180,'invalid displayed angle');
+      assert.ok(pdf44ArcPath({vertex:angle.vertex,from:angle.from,to:angle.to,radius:11}).startsWith('M '));
+    }
+  }
+  assert.ok(pdf44OverlayMarkup(3).includes('data-angle-label="CEL"'));
+  assert.ok(pdf44OverlayMarkup(3).includes('x=147°'));
+  assert.ok(pdf44OverlayMarkup(2).includes('data-angle-label="BEF"'));
+  assert.ok(pdf44OverlayMarkup(1).includes('data-angle-label="DFL"'));
+  assert.throws(()=>pdf44AngleLegend(4), RangeError);
+});
+
+test('angle arcs start and end on the correct rays without assuming visual orientation',()=>{
+  const defs=pdf44AngleLegend(3);
+  const {C,E,L}=PDF44_POINTS;
+  const path=pdf44ArcPath({vertex:'E',from:'C',to:'L',radius:15});
+  const values=path.match(/M ([\d.-]+) ([\d.-]+) A 15 15 0 0 1 ([\d.-]+) ([\d.-]+)/);
+  assert.ok(values,'arc is a valid SVG minor-arc path');
+  const [sx,sy,ex,ey]=values.slice(1).map(Number);
+  const startVec=[sx-E[0],sy-E[1]],endVec=[ex-E[0],ey-E[1]];
+  const targetVec1=[C[0]-E[0],C[1]-E[1]],targetVec2=[L[0]-E[0],L[1]-E[1]];
+  const aligned=(v,t)=>Math.abs(v[0]*t[1]-v[1]*t[0])<0.2;
+  assert.ok((aligned(startVec,targetVec1)&&aligned(endVec,targetVec2))||
+            (aligned(startVec,targetVec2)&&aligned(endVec,targetVec1)));
+  assert.equal(defs[0].code,'CEL');
 });

@@ -41,19 +41,79 @@ export const pdf44Steps = Object.freeze([
   }
 ]);
 
-// Visual layers are cumulative; SVG includes *only* original annotation paths.
-const annotationLayers = [
-  '<g class="pdf44-layer pdf44-orange"><path class="pdf44-highlight" d="M84 144 L113 179 L133 200"/><line class="pdf44-guide" x1="113" y1="179" x2="135" y2="179"/><circle class="pdf44-dot" cx="113" cy="179" r="2.7"/><path class="pdf44-arc" d="M108 169 Q101 176 103 179"/><rect class="pdf44-label-bg" x="86" y="159" width="27" height="15" rx="4"/><text class="pdf44-label" x="99.5" y="170" text-anchor="middle">48°</text></g>',
-  '<g class="pdf44-layer pdf44-purple"><path class="pdf44-guide" d="M113 179 L135 179 L133 200 Z"/><path class="pdf44-highlight" d="M135 179 L133 200 L113 179"/><circle class="pdf44-dot" cx="135" cy="179" r="2.9"/><text class="pdf44-label" x="142" y="178" text-anchor="middle">F</text><rect class="pdf44-label-bg" x="115" y="201" width="28" height="15" rx="4"/><text class="pdf44-label" x="129" y="212" text-anchor="middle">45°</text><rect class="pdf44-label-bg" x="143" y="187" width="27" height="15" rx="4"/><text class="pdf44-label" x="156.5" y="198" text-anchor="middle">87°</text></g>',
-  '<g class="pdf44-layer pdf44-blue"><path class="pdf44-highlight" d="M138 145 L135 179 L159 179 Z"/><circle class="pdf44-dot" cx="138" cy="145" r="3"/><rect class="pdf44-label-bg" x="114" y="136" width="27" height="15" rx="4"/><text class="pdf44-label" x="127.5" y="147" text-anchor="middle">33°</text><rect class="pdf44-label-bg" x="146" y="159" width="27" height="15" rx="4"/><text class="pdf44-label" x="159.5" y="170" text-anchor="middle">60°</text></g>',
-  '<g class="pdf44-layer pdf44-green"><path class="pdf44-highlight" d="M114 102 L138 145 L133 200"/><path class="pdf44-arc pdf44-final-arc" d="M131 132 Q120 144 134 159"/><circle class="pdf44-dot" cx="138" cy="145" r="3.4"/><rect class="pdf44-label-bg" x="88" y="151" width="45" height="18" rx="5"/><text class="pdf44-label pdf44-final-label" x="110.5" y="163.5" text-anchor="middle">x=147°</text></g>'
+// Every value has an explicit mathematical angle (middle letter = vertex).
+// Arcs are computed from the actual two rays, rather than drawn by eye.
+// In the PDF viewer earlier stages remain faint to keep the current step legible.
+const angleDefinitions = Object.freeze([
+  {code:'FDL', degrees:48, step:0, from:'F', vertex:'D', to:'L', radius:10, badge:[93,187,26]},
+  {code:'DLF', degrees:45, step:1, from:'D', vertex:'L', to:'F', radius:10, badge:[106,184,26]},
+  {code:'DFL', degrees:87, step:1, from:'D', vertex:'F', to:'L', radius:10, badge:[141,186,26]},
+  {code:'EFB', degrees:87, step:2, from:'E', vertex:'F', to:'B', radius:11, badge:null},
+  {code:'EBF', degrees:60, step:2, from:'E', vertex:'B', to:'F', radius:11, badge:[141,159,27]},
+  {code:'BEF', degrees:33, step:2, from:'B', vertex:'E', to:'F', radius:12, badge:[105,140,27]},
+  {code:'CEL', degrees:147, step:3, from:'C', vertex:'E', to:'L', radius:15, badge:[86,151,44]}
+]);
+const stepColors=['orange','purple','blue','green'];
+const lineLayers=[
+  '<path class="pdf44-highlight" d="M84 144 L113 179 L133 200"/>',
+  '<path class="pdf44-highlight" d="M113 179 L135 179 L133 200 Z"/>',
+  '<path class="pdf44-highlight" d="M138 145 L135 179 L159 179 Z"/>',
+  '<path class="pdf44-highlight" d="M114 102 L138 145 L133 200"/>'
 ];
 
+export function pdf44AngleLegend(stage) {
+  if(!Number.isInteger(stage)||stage<0||stage>3)throw new RangeError('Invalid solution step');
+  return angleDefinitions.filter(a=>a.step===stage).map(a=>({
+    code:a.code, degrees:a.degrees, color:stepColors[a.step],
+    vertex:a.vertex, from:a.from, to:a.to
+  }));
+}
+
+const precision = n => Math.round(n*100)/100;
+
+// SVG's increasing angles rotate clockwise due to screen Y increasing downward.
+export function pdf44ArcPath(angle) {
+  const vertex=PDF44_POINTS[angle.vertex];
+  const from=PDF44_POINTS[angle.from];
+  const to=PDF44_POINTS[angle.to];
+  const r=angle.radius;
+  if(!vertex||!from||!to||!Number.isFinite(r)||r<=0)throw new Error('Invalid geometric angle');
+  let start=Math.atan2(from[1]-vertex[1],from[0]-vertex[0]);
+  let finish=Math.atan2(to[1]-vertex[1],to[0]-vertex[0]);
+  let delta=(finish-start+Math.PI*2)%(Math.PI*2);
+  if(delta>Math.PI){[start,finish]=[finish,start];delta=Math.PI*2-delta;}
+  const px=t=>precision(vertex[0]+r*Math.cos(t));
+  const py=t=>precision(vertex[1]+r*Math.sin(t));
+  const ending=start+delta;
+  return 'M '+px(start)+' '+py(start)+' A '+r+' '+r+' 0 0 1 '+px(ending)+' '+py(ending);
+}
+
+function angleMarkup(a) {
+  let content='<path class="pdf44-angle-arc" data-angle="'+a.code+'" d="'+pdf44ArcPath(a)+'"/>';
+  if(a.badge) {
+    const [x,y,width]=a.badge;
+    const cx=precision(x+width/2);
+    content+='<g class="pdf44-angle-badge" data-angle-label="'+a.code+'">'
+      +'<rect class="pdf44-label-bg" x="'+x+'" y="'+y+'" width="'+width+'" height="14" rx="4"/>'
+      +'<text class="pdf44-label" x="'+cx+'" y="'+(y+10)+'" text-anchor="middle">'+(a.code==='CEL'?'x=147°':a.degrees+'°')+'</text>'
+      +'</g>';
+  }
+  return content;
+}
+
 export function pdf44OverlayMarkup(stage) {
-  if (!Number.isInteger(stage) || stage < 0 || stage >= pdf44Steps.length) {
+  if(!Number.isInteger(stage) || stage<0 || stage>=pdf44Steps.length) {
     throw new RangeError('PDF 44 annotation stage must be 0..3');
   }
-  return annotationLayers.slice(0, stage + 1).join('\n');
+  const layers=[];
+  for(let i=0;i<=stage;i++) {
+    const className='pdf44-layer pdf44-'+stepColors[i]+' '+(i===stage?'pdf44-current':'pdf44-past');
+    const angles=angleDefinitions.filter(a=>a.step===i);
+    layers.push('<g class="'+className+'" data-step="'+i+'">'+lineLayers[i]
+      +angles.map(angleMarkup).join('')+'</g>');
+  }
+  if(stage>=1)layers.push('<g class="pdf44-vertex-name"><circle cx="135" cy="179" r="2.4"/><text x="138" y="176">F</text></g>');
+  return layers.join('\n');
 }
 
 export function makePdf44Overlay(rect, stage) {

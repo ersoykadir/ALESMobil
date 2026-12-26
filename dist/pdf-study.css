@@ -102,3 +102,23 @@
 .pdf44-formula{font-size:17px;font-weight:800;text-align:center;border:1px solid #cfdfce;border-radius:11px;background:white;padding:16px 10px;margin-bottom:10px;color:#265741}
 .pdf44-hint{font-size:11px;line-height:1.55;color:#657964;font-style:italic}
 @media(max-width:620px){.pdf44-inline-preview{min-height:0}.pdf44-step-text{font-size:12px}.pdf44-formula{font-size:15px}.pdf44-step-tabs{gap:5px}.pdf44-step-tab{min-height:43px}}
+
+/* Angle identity: same color for the vertex arc, number and step legend. */
+.pdf44-overlay .pdf44-angle-arc{fill:none;stroke:var(--ink);stroke-width:2.8;stroke-linecap:round}
+.pdf44-overlay .pdf44-past{opacity:.22}
+.pdf44-overlay .pdf44-past .pdf44-angle-badge{display:none}
+.pdf44-overlay .pdf44-current .pdf44-angle-arc{stroke-width:3.1}
+.pdf44-overlay .pdf44-angle-badge .pdf44-label-bg{stroke-width:1.2;fill:#fffdf9;fill-opacity:.98}
+.pdf44-overlay .pdf44-angle-badge .pdf44-label{font-size:9px;font-weight:800}
+.pdf44-vertex-name circle{fill:#34483e;stroke:white;stroke-width:1}
+.pdf44-vertex-name text{fill:#263e31;stroke:white;stroke-width:2;paint-order:stroke;font-size:9px;font-weight:800}
+.pdf44-angle-legend{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:8px 0 13px}
+.pdf44-angle-key{display:inline-flex;gap:5px;align-items:center;min-height:35px;padding:7px 9px;background:#fff;border:1px solid #dfe8dd;border-radius:9px;font-size:12px;white-space:nowrap}
+.pdf44-key-dot{width:9px;height:9px;flex:none;border-radius:100%;background:var(--angle-color)}
+.pdf44-key-name{font-size:12px;font-weight:700;color:#405047}
+.pdf44-key-value{font-size:12px;font-weight:800;color:var(--angle-color)}
+.pdf44-key-orange{--angle-color:#be6423}
+.pdf44-key-purple{--angle-color:#7346a8}
+.pdf44-key-blue{--angle-color:#2d72b4}
+.pdf44-key-green{--angle-color:#197c57}
+@media(max-width:620px){.pdf44-angle-legend{gap:5px}.pdf44-angle-key{padding:6px 8px;min-height:34px;font-size:11px}.pdf44-key-name,.pdf44-key-value{font-size:11px}}

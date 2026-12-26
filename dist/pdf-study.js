@@ -1,5 +1,5 @@
 import {EXAM_LABEL, PDF_PAGE_COUNT, PDF_MAX_BYTES, SECTIONS, letters, questions} from './pdf-questions.js';
-import {PDF44_ID, pdf44Steps, makePdf44Overlay} from './pdf44-overlay.js';
+import {PDF44_ID, pdf44Steps, makePdf44Overlay, pdf44AngleLegend} from './pdf44-overlay.js';
 
 const $ = s => document.querySelector(s);
 const STORAGE = 'alesmobil-personal-pdf-progress-v1';
@@ -303,11 +303,22 @@ function renderAnswers(q){
       solution.replaceChildren(make('h3','',isPdf44?'Şekil üzerinde birlikte çözelim':'Adım adım çözüm'));
       if(isPdf44){
         solution.classList.add('pdf44-interactive-solution');
-        solution.append(make('p','pdf44-instruction','Renkli işaretleri aşağıdaki şekil üzerinde izle. Aynı vurgular yukarıdaki tam soru görüntüsünde de görünür.'));
+        solution.append(make('p','pdf44-instruction','Açı yayı ve derece etiketi aynı renkte. Hangi açı olduğunu hemen altındaki ∠DFL benzeri üç harfli koddan görebilirsin: ortadaki harf açının köşesidir.'));
         const preview=make('div','pdf44-inline-preview');
         preview.id='pdf44-inline-preview';
         preview.textContent='Şekil hazırlanıyor…';
         solution.append(preview);
+        const legend=make('div','pdf44-angle-legend');
+        legend.setAttribute('aria-label','Bu adımdaki açıların köşeleri ve dereceleri');
+        for(const angle of pdf44AngleLegend(step)){
+          const key=make('div','pdf44-angle-key pdf44-key-'+angle.color);
+          key.append(make('span','pdf44-key-dot'));
+          key.append(make('strong','pdf44-key-name','∠'+angle.code));
+          key.append(make('span','pdf44-key-value',angle.degrees+'°'));
+          key.title='Ortadaki '+angle.vertex+' harfi açının köşesidir.';
+          legend.append(key);
+        }
+        solution.append(legend);
         // A diagram-only view lets a phone user advance steps without scrolling
         // back up to the entire question for every annotation change.
         void renderCrop({page:15,left:60,top:96,right:169,bottom:208},preview,renderId).catch(()=>{
